@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Косынка Pro</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <script src="https://yandex.ru/games/sdk/v2"></script>
+</head>
+<body class="theme-emerald back-blue">
+  <!-- Титульное окно приветствия + выбор режима -->
+  <section id="welcome-screen" class="welcome-screen" aria-label="Приветствие">
+    <div id="welcome-card" class="welcome-card">
+      <div class="welcome-badge">КОСЫНКА PRO</div>
+      <h1>Здравствуйте!</h1>
+      <p class="welcome-lead">
+        Добро пожаловать в классическую косынку. Тяни карты мышкой или пальцем, собирай все 52 карты по мастям от туза до короля и ставь новые рекорды.
+      </p>
+
+      <div id="welcome-slides" class="welcome-slides">
+        <div class="slide active">
+          <div class="slide-icon">🃏</div>
+          <div class="slide-title">1. Перетаскивай, кликай и делай дабл-клик</div>
+          <div class="slide-desc">Чередуй красные и черные карты по убыванию. Двойной клик по верхней карте кидает её в дом, а повторный клик ищет подходящий столбец.</div>
+        </div>
+        <div class="slide">
+          <div class="slide-icon">⚡</div>
+          <div class="slide-title">2. Финальный автосбор и подсказки</div>
+          <div class="slide-desc">Когда колода собрана и остаётся докинуть карты в дома, появляется автосбор. Подсказок на старте 3 — пополняй за рекламу.</div>
+        </div>
+        <div class="slide">
+          <div class="slide-icon">📅</div>
+          <div class="slide-title">3. Расклад дня, серии и ачивки</div>
+          <div class="slide-desc">Проходи расклад дня с галочкой за дату, открывай достижения за серии карт и побед, меняй фон и рубашку.</div>
+        </div>
+      </div>
+
+      <div class="welcome-dots" id="welcome-dots">
+        <button type="button" class="dot active" data-slide="0" aria-label="Слайд 1"></button>
+        <button type="button" class="dot" data-slide="1" aria-label="Слайд 2"></button>
+        <button type="button" class="dot" data-slide="2" aria-label="Слайд 3"></button>
+      </div>
+
+      <div class="mode-picker-box">
+        <div class="mode-picker-label">Режим колоды:</div>
+        <div class="mode-buttons">
+          <button type="button" class="mode-btn active" data-draw-mode="1">По 1 карте</button>
+          <button type="button" class="mode-btn" data-draw-mode="3">По 3 карты</button>
+        </div>
+      </div>
+
+      <div class="welcome-hint">Листай свайпом, колёсиком, точками или кнопкой</div>
+
+      <div class="welcome-actions">
+        <button id="btn-next-slide" type="button" class="btn btn-ghost">Листать →</button>
+        <button id="btn-continue" type="button" class="btn btn-primary btn-lg">Продолжить</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Основной игровой интерфейс -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <button id="btn-open-profile" type="button" class="player-me player-me-btn" title="Открыть статистику и достижения">
+        <img id="my-avatar" class="avatar-sm" src="" alt="Вы" />
+        <div class="player-meta">
+          <span id="my-name" class="player-name">Вы</span>
+          <span id="my-status-preview" class="player-status-sub">Серия: 0 • Рекорд: 0</span>
+        </div>
+        <span id="draw-badge" class="draw-badge">По 1 карте</span>
+      </button>
+
+      <div class="stats">
+        <span class="stat-item"><span class="stat-label">Ходы:</span> <b id="moves">0</b></span>
+        <span class="stat-item"><span class="stat-label">Очки:</span> <b id="score">0</b></span>
+        <span class="stat-item"><span class="stat-label">Время:</span> <b id="timer">00:00</b></span>
+      </div>
+
+      <div class="actions">
+        <button id="btn-daily" type="button" class="btn btn-daily">
+          <span id="btn-daily-text">📅 Расклад дня</span> <span id="daily-check" class="daily-check hidden">✓</span>
+        </button>
+        <button id="btn-autowin" type="button" class="btn btn-autowin hidden">⚡ Автосбор</button>
+        <button id="btn-hint" type="button" class="btn btn-hint">💡 Подсказка (<span id="hints-left">3</span>)</button>
+        <button id="btn-undo" type="button" class="btn">Отмена</button>
+        <button id="btn-restart-deal" type="button" class="btn">↻ Сначала</button>
+        <button id="btn-settings" type="button" class="btn btn-settings">⚙️ Настройки</button>
+        <button id="btn-new" type="button" class="btn btn-primary">Новая игра</button>
+      </div>
+    </header>
+
+    <main id="board" class="board">
+      <div class="top-row">
+        <div class="stock-group">
+          <div id="stock" class="slot stock" title="Колода"></div>
+          <div id="waste" class="slot waste"></div>
+        </div>
+        <div class="foundations">
+          <div class="slot foundation" data-suit="♠">♠</div>
+          <div class="slot foundation" data-suit="♥">♥</div>
+          <div class="slot foundation" data-suit="♣">♣</div>
+          <div class="slot foundation" data-suit="♦">♦</div>
+        </div>
+      </div>
+
+      <div id="tableau" class="tableau">
+        <div class="col" data-col="0"></div>
+        <div class="col" data-col="1"></div>
+        <div class="col" data-col="2"></div>
+        <div class="col" data-col="3"></div>
+        <div class="col" data-col="4"></div>
+        <div class="col" data-col="5"></div>
+        <div class="col" data-col="6"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Слой анимации сборки колоды -->
+  <div id="cascade-layer" class="cascade-layer hidden"></div>
+
+  <!-- Тост-уведомление об ачивке -->
+  <div id="achievement-toast" class="achievement-toast hidden" role="status" aria-live="polite">
+    <span id="achievement-toast-icon" class="achievement-toast-icon">🏅</span>
+    <div class="achievement-toast-body">
+      <div id="achievement-toast-label" class="achievement-toast-label">Достижение открыто</div>
+      <div id="achievement-toast-title" class="achievement-toast-title">10 карт подряд</div>
+    </div>
+  </div>
+
+  <!-- Окно аккаунта, статистики по режимам и достижений -->
+  <div id="profile-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+    <div class="modal-box modal-profile-box">
+      <div class="profile-top">
+        <img id="profile-avatar" class="profile-avatar-lg" src="" alt="Аватар игрока" />
+        <div class="profile-identity">
+          <h2 id="profile-title">Вы</h2>
+          <div id="profile-daily-badge" class="profile-status-text">Расклад дня: не пройден</div>
+        </div>
+      </div>
+
+      <!-- 3 карточки по режимам: Общее / По 1 карте / По 3 карты -->
+      <div class="modes-summary-grid">
+        <div class="mode-stat-card mode-card-all">
+          <div class="mode-card-title">Общее</div>
+          <div class="mode-card-main"><span id="mode-all-played">0</span> игр</div>
+          <div class="mode-card-sub"><span class="mode-wins-label">Побед:</span> <b id="mode-all-wins">0</b></div>
+        </div>
+        <div class="mode-stat-card mode-card-1">
+          <div class="mode-card-title">По 1 карте</div>
+          <div class="mode-card-main"><span id="mode-1-played">0</span> игр</div>
+          <div class="mode-card-sub"><span class="mode-wins-label">Побед:</span> <b id="mode-1-wins">0</b></div>
+        </div>
+        <div class="mode-stat-card mode-card-3">
+          <div class="mode-card-title">По 3 карты</div>
+          <div class="mode-card-main"><span id="mode-3-played">0</span> игр</div>
+          <div class="mode-card-sub"><span class="mode-wins-label">Побед:</span> <b id="mode-3-wins">0</b></div>
+        </div>
+      </div>
+
+      <div class="profile-stats-grid">
+        <div class="profile-stat-card">
+          <span class="profile-stat-num" id="stat-played">0</span>
+          <span class="profile-stat-label">Сыграно</span>
+        </div>
+        <div class="profile-stat-card win">
+          <span class="profile-stat-num" id="stat-wins">0</span>
+          <span class="profile-stat-label">Выиграно</span>
+        </div>
+        <div class="profile-stat-card lose">
+          <span class="profile-stat-num" id="stat-losses">0</span>
+          <span class="profile-stat-label">Проиграно</span>
+        </div>
+        <div class="profile-stat-card">
+          <span class="profile-stat-num" id="stat-winrate">0%</span>
+          <span class="profile-stat-label">Винрейт</span>
+        </div>
+      </div>
+
+      <div class="profile-stats-grid profile-stats-extended">
+        <div class="profile-stat-card">
+          <span class="profile-stat-num" id="stat-streak">0</span>
+          <span class="profile-stat-label">Серия побед</span>
+        </div>
+        <div class="profile-stat-card">
+          <span class="profile-stat-num" id="stat-best-streak">0</span>
+          <span class="profile-stat-label">Лучшая серия</span>
+        </div>
+        <div class="profile-stat-card">
+          <span class="profile-stat-num" id="stat-best-score">0</span>
+          <span class="profile-stat-label">Лучший счёт</span>
+        </div>
+        <div class="profile-stat-card">
+          <span class="profile-stat-num" id="stat-best-time">--:--</span>
+          <span class="profile-stat-label">Мин. время победы</span>
+        </div>
+        <div class="profile-stat-card profile-stat-wide">
+          <span class="profile-stat-num" id="stat-total-time">00:00</span>
+          <span class="profile-stat-label">Всего времени в игре</span>
+        </div>
+      </div>
+
+      <div class="achievements-box">
+        <div id="achievements-title" class="achievements-heading">🏅 Достижения</div>
+        <div id="achievements-list" class="achievements-list"></div>
+      </div>
+
+      <button id="btn-profile-close" type="button" class="btn btn-primary btn-lg">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Мини-настройки -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-box modal-settings-box">
+      <h2 id="settings-title">⚙️ Настройки</h2>
+
+      <div class="setting-block">
+        <div id="setting-draw-label" class="setting-title">Режим колоды (применится к новой сдаче)</div>
+        <div class="setting-grid-2">
+          <button type="button" class="btn opt-btn" data-set-draw="1">По 1 карте</button>
+          <button type="button" class="btn opt-btn" data-set-draw="3">По 3 карты</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div id="setting-theme-label" class="setting-title">Фон стола</div>
+        <div class="setting-grid-2">
+          <button type="button" class="btn opt-btn" data-set-theme="emerald">🌲 Изумруд</button>
+          <button type="button" class="btn opt-btn" data-set-theme="ocean">🌊 Глубокий синий</button>
+          <button type="button" class="btn opt-btn" data-set-theme="burgundy">🍷 Бордовый</button>
+          <button type="button" class="btn opt-btn" data-set-theme="graphite">🌑 Графит</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div id="setting-back-label" class="setting-title">Рубашка карт</div>
+        <div class="setting-grid-2">
+          <button type="button" class="btn opt-btn" data-set-back="blue">🔷 Синий ромб</button>
+          <button type="button" class="btn opt-btn" data-set-back="gold">✨ Золотая сетка</button>
+          <button type="button" class="btn opt-btn" data-set-back="crimson">♦️ Красная классика</button>
+          <button type="button" class="btn opt-btn" data-set-back="cyber">⚡ Неон</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div id="setting-sound-label" class="setting-title">Звук</div>
+        <button id="btn-toggle-sound-modal" type="button" class="btn btn-hint opt-btn-full">🔊 Звук включен</button>
+      </div>
+
+      <button id="btn-settings-close" type="button" class="btn btn-primary btn-lg">Готово</button>
+    </div>
+  </div>
+
+  <!-- Модалка добора подсказок -->
+  <div id="hint-modal" class="modal hidden">
+    <div class="modal-box modal-hint-shop">
+      <div class="modal-emoji">💡</div>
+      <h2>Подсказки закончились</h2>
+      <p>Посмотри короткую рекламу, чтобы пополнить запас подсказок и продолжить расклад:</p>
+      <div class="hint-options">
+        <button id="btn-hint-ad" type="button" class="btn btn-hint btn-lg">
+          📺 Посмотреть рекламу (+3 подсказки)
+        </button>
+      </div>
+      <button id="btn-hint-close" type="button" class="btn btn-ghost">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Большая торжественная плашка победы -->
+  <div id="win-modal" class="modal hidden">
+    <div class="modal-box modal-win-banner">
+      <div class="win-crown">👑</div>
+      <div class="win-tag">КОЛОДА СОБРАНА (52/52)</div>
+      <h2 class="win-title">ВЫ ВЫИГРАЛИ!</h2>
+      <p id="win-text" class="win-stats">Ходов: 0 • Очков: 0 • Время: 00:00</p>
+      <div class="modal-buttons">
+        <button id="btn-win-new" type="button" class="btn btn-primary btn-lg">Сыграть ещё</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Окно проигрыша -->
+  <div id="lose-modal" class="modal hidden">
+    <div class="modal-box modal-lose">
+      <div class="modal-emoji">💥</div>
+      <h2>Ходы закончились</h2>
+      <p id="lose-text">Свободных ходов больше нет. Можно отменить последний ход, перезапустить расклад или начать новую игру.</p>
+      <div class="modal-buttons">
+        <button id="btn-lose-undo" type="button" class="btn btn-hint">Отмена</button>
+        <button id="btn-lose-restart" type="button" class="btn">↻ Сначала</button>
+        <button id="btn-lose-new" type="button" class="btn btn-primary">Новая игра</button>
+        <button id="btn-lose-close" type="button" class="btn btn-ghost">Посмотреть стол</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
